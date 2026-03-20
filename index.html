@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoCipher — Steganography & Emoji Encryption</title>
+  <meta name="description" content="Hide secret files inside images and encrypt text with emojis. Free steganography and emoji cipher tool — no login required." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <div class="app-wrapper">
+
+    <!-- ══════════════════════════════════════════
+         HEADER
+    ══════════════════════════════════════════ -->
+    <header class="app-header">
+      <div class="app-logo">🔐</div>
+      <h1>StegoCipher</h1>
+      <p class="subtitle">Hide secret files inside images &amp; encrypt text with emojis</p>
+      <div class="badge-row">
+        <span class="badge">🖼️ LSB Steganography</span>
+        <span class="badge">🔒 AES-256 Encryption</span>
+        <span class="badge">😀 Emoji Cipher</span>
+        <span class="badge">🆓 Free &amp; Private</span>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════
+         TABS NAV
+    ══════════════════════════════════════════ -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-encode">
+        <span class="tab-icon">🫥</span>
+        <span class="tab-text">Hide File</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-decode">
+        <span class="tab-icon">🔍</span>
+        <span class="tab-text">Reveal File</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-emoji">
+        <span class="tab-icon">😀</span>
+        <span class="tab-text">Emoji Cipher</span>
+      </button>
+    </nav>
+
+    <!-- ══════════════════════════════════════════
+         TAB 1 — HIDE FILE (ENCODE)
+    ══════════════════════════════════════════ -->
+    <section class="tab-panel active" id="tab-encode">
+
+      <!-- Step 1: Cover image -->
+      <div class="card">
+        <div class="card-title">
+          <span class="step-num">1</span>
+          Select Cover Image
+        </div>
+        <div class="info-chips" style="margin-bottom:14px;">
+          <span class="chip">PNG / JPG / BMP</span>
+          <span class="chip cyan">Larger image = more capacity</span>
+        </div>
+        <div class="drop-zone" id="zone-cover">
+          <div class="dz-icon">🖼️</div>
+          <div class="dz-label">
+            <strong>Click or drag &amp; drop</strong> your cover image here
+          </div>
+          <span class="dz-filename" id="label-cover"></span>
+          <img id="preview-cover" class="image-preview" alt="Cover image preview" />
+        </div>
+      </div>
+
+      <!-- Step 2: Secret file -->
+      <div class="card">
+        <div class="card-title">
+          <span class="step-num">2</span>
+          Select Secret File
+          <span style="font-size:0.78rem; color:var(--text-muted); margin-left:auto;">Max 5 MB</span>
+        </div>
+        <div class="info-chips" style="margin-bottom:14px;">
+          <span class="chip">Any file type</span>
+          <span class="chip cyan">TXT, MP3, PDF, ZIP…</span>
+        </div>
+        <div class="drop-zone" id="zone-secret">
+          <div class="dz-icon">📁</div>
+          <div class="dz-label">
+            <strong>Click or drag &amp; drop</strong> the file to hide
+          </div>
+          <span class="dz-filename" id="label-secret"></span>
+        </div>
+      </div>
+
+      <!-- Step 3: Password -->
+      <div class="card">
+        <div class="card-title">
+          <span class="step-num">3</span>
+          Set Password
+          <span style="font-size:0.78rem; color:var(--text-muted); margin-left:auto;">Recommended</span>
+        </div>
+        <label class="field-label" for="enc-password">Encryption password (AES-256)</label>
+        <div class="input-group">
+          <input id="enc-password" type="password" placeholder="Enter a strong password…" autocomplete="new-password" />
+          <button class="btn-icon" id="enc-toggle-pw" title="Toggle visibility">👁️</button>
+        </div>
+        <div class="strength-track"><div class="strength-bar" id="enc-strength-bar"></div></div>
+        <div class="strength-label" id="enc-strength-label"></div>
+      </div>
+
+      <!-- Action + Progress -->
+      <button class="btn btn-primary" id="btn-encode">
+        🫥 Encode &amp; Hide File
+      </button>
+
+      <div class="progress-container" id="enc-progress">
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-label"></div>
+      </div>
+
+      <!-- Download -->
+      <div class="download-area" id="enc-download-area">
+        <div class="dl-icon">📥</div>
+        <div class="dl-text">
+          <strong>Stego Image Ready!</strong>
+          The secret file is now hidden inside this PNG.
+        </div>
+        <a id="enc-download-link" class="btn btn-success btn-sm" download>
+          ⬇️ Download PNG
+        </a>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         TAB 2 — REVEAL FILE (DECODE)
+    ══════════════════════════════════════════ -->
+    <section class="tab-panel" id="tab-decode">
+
+      <!-- Step 1: Stego image -->
+      <div class="card">
+        <div class="card-title">
+          <span class="step-num">1</span>
+          Select Stego Image
+        </div>
+        <div class="info-chips" style="margin-bottom:14px;">
+          <span class="chip">PNG only (lossless)</span>
+        </div>
+        <div class="drop-zone" id="zone-stego">
+          <div class="dz-icon">🔍</div>
+          <div class="dz-label">
+            <strong>Click or drag &amp; drop</strong> the stego PNG here
+          </div>
+          <span class="dz-filename" id="label-stego"></span>
+          <img id="preview-stego" class="image-preview" alt="Stego image preview" />
+        </div>
+      </div>
+
+      <!-- Step 2: Password -->
+      <div class="card">
+        <div class="card-title">
+          <span class="step-num">2</span>
+          Enter Password
+        </div>
+        <label class="field-label" for="dec-password">Decryption password</label>
+        <div class="input-group">
+          <input id="dec-password" type="password" placeholder="Password used during encoding…" autocomplete="current-password" />
+          <button class="btn-icon" id="dec-toggle-pw" title="Toggle visibility">👁️</button>
+        </div>
+        <div class="strength-track"><div class="strength-bar" id="dec-strength-bar"></div></div>
+        <div class="strength-label" id="dec-strength-label"></div>
+      </div>
+
+      <!-- Action + Progress -->
+      <button class="btn btn-primary" id="btn-decode" style="background: linear-gradient(135deg, #06b6d4, #0891b2); box-shadow: 0 4px 20px rgba(6,182,212,0.3);">
+        🔍 Reveal Hidden File
+      </button>
+
+      <div class="progress-container" id="dec-progress">
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-label"></div>
+      </div>
+
+      <!-- Download -->
+      <div class="download-area" id="dec-download-area">
+        <div class="dl-icon">📦</div>
+        <div class="dl-text">
+          <strong>Hidden File Extracted!</strong>
+          Download and verify it matches the original.
+        </div>
+        <a id="dec-download-link" class="btn btn-success btn-sm" download>
+          ⬇️ Download File
+        </a>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         TAB 3 — EMOJI CIPHER
+    ══════════════════════════════════════════ -->
+    <section class="tab-panel" id="tab-emoji">
+
+      <div class="card">
+        <div class="card-title">
+          😀 Emoji Text Cipher
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:20px;">
+          Encrypt any text into a stream of emojis. Only someone with the same password can decrypt it back. Similar to <strong>txtmoji.com</strong>, but with AES-256 security.
+        </p>
+
+        <!-- Input -->
+        <label class="field-label">Your text</label>
+        <textarea
+          id="emoji-input"
+          class="glass-textarea"
+          placeholder="Type or paste the text you want to encrypt…&#10;(Paste emoji here to decrypt)"
+        ></textarea>
+
+        <!-- Password -->
+        <label class="field-label" style="margin-top:16px;" for="emoji-password">Password (AES-256)</label>
+        <div class="input-group">
+          <input id="emoji-password" type="password" placeholder="Secret password…" autocomplete="new-password" />
+          <button class="btn-icon" id="emoji-toggle-pw" title="Toggle visibility">👁️</button>
+        </div>
+        <div class="strength-track"><div class="strength-bar" id="emoji-strength-bar"></div></div>
+        <div class="strength-label" id="emoji-strength-label"></div>
+
+        <!-- Encrypt / Decrypt buttons -->
+        <div class="emoji-btn-row" style="margin-top:20px;">
+          <button class="btn btn-primary" id="btn-emoji-encrypt" style="margin-top:0;">
+            🔒 Encrypt → Emoji
+          </button>
+          <button class="btn btn-primary" id="btn-emoji-decrypt" style="margin-top:0; background: linear-gradient(135deg, #06b6d4, #0891b2); box-shadow:0 4px 20px rgba(6,182,212,0.3);">
+            🔓 Decrypt ← Emoji
+          </button>
+        </div>
+
+        <!-- Output -->
+        <div class="divider" style="margin:20px 0 14px;">Emoji output</div>
+        <textarea
+          id="emoji-output"
+          class="glass-textarea"
+          placeholder="Encrypted emoji output will appear here…"
+          style="min-height:120px; font-size:1.6rem; letter-spacing:2px;"
+          readonly
+        ></textarea>
+
+        <!-- Action row -->
+        <div class="emoji-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-emoji-copy">📋 Copy Emoji</button>
+          <button class="btn btn-ghost btn-sm" id="btn-emoji-clear">🗑️ Clear All</button>
+        </div>
+
+        <!-- Info -->
+        <div class="info-chips" style="margin-top:20px;">
+          <span class="chip">256 unique emojis</span>
+          <span class="chip">AES-GCM encrypted</span>
+          <span class="chip cyan">Each encryption is unique</span>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="card">
+        <div class="card-title">💡 How It Works</div>
+        <ol style="color:var(--text-secondary); font-size:0.88rem; padding-left:20px; line-height:2;">
+          <li>Your text is encrypted with AES-256-GCM using your password.</li>
+          <li>Each encrypted byte (0–255) is mapped to one of 256 unique emojis.</li>
+          <li>The IV (random salt) is prepended, so every encryption produces different emojis.</li>
+          <li>To decrypt: paste the emoji string in the top box, enter the same password, click Decrypt.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ABOUT SECTION
+    ══════════════════════════════════════════ -->
+    <div class="card" style="margin-top:8px; text-align:center;">
+      <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.8;">
+        <strong style="color:var(--text-primary);">🔐 StegoCipher</strong> runs 100% in your browser.<br/>
+        No data is ever uploaded to any server. Your files and passwords stay private.
+      </div>
+      <div class="info-chips" style="justify-content:center; margin-top:14px;">
+        <span class="chip">100% client-side</span>
+        <span class="chip">No login required</span>
+        <span class="chip cyan">No data uploaded</span>
+        <span class="chip cyan">Open source ready</span>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         FOOTER
+    ══════════════════════════════════════════ -->
+    <footer class="app-footer">
+      <p>Created with ❤️ by <strong class="author-name">Sudharsan</strong> &nbsp;|&nbsp; StegoCipher v1.0</p>
+      <p style="margin-top:8px;">
+        <a href="https://www.instagram.com/sudharsan_007_?igsh=ZDF0a2c5bm8yaGwx" target="_blank" rel="noopener noreferrer" class="instagram-link">
+          📸 Contact me on Instagram
+        </a>
+      </p>
+      <p style="margin-top:6px; font-size:0.75rem; color:var(--text-muted);">
+        LSB Steganography &bull; AES-256-GCM &bull; PBKDF2 (100k iterations) &bull; SHA-256
+      </p>
+    </footer>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- Scripts (order matters: crypto → emoji → stego → app) -->
+  <script src="crypto.js"></script>
+  <script src="emoji-cipher.js"></script>
+  <script src="steganography.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
